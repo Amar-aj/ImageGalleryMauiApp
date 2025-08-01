@@ -1,0 +1,104 @@
+﻿@page "/gallery"
+@using ImageGalleryMauiApp.Shared.Services
+@inject IFormFactor FormFactor
+<style>
+    .gallery-img {
+        object-fit: cover;
+        width: 100%;
+        height: 200px;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+
+        .gallery-img:hover {
+            transform: scale(1.05);
+        }
+
+    .modal-img {
+        max-height: 80vh;
+        width: 100%;
+        object-fit: contain;
+    }
+</style>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+        <a class="navbar-brand" href="#">Image Gallery</a>
+    </div>
+</nav>
+
+<!-- Gallery Section -->
+<div class="container my-5">
+    <h1 class="text-center mb-4">Photo Gallery</h1>
+    <div class="row g-4">
+        @foreach (var image in Images)
+        {
+            <div class="col-md-4 col-sm-6">
+                <div class="card">
+                    <img src="@image.Url" class="gallery-img card-img-top"
+                         alt="@image.Alt"
+                         @onclick="() => ShowImage(image.Url, image.Alt)" />
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal for enlarged images -->
+<div class="modal fade @(ShowModal ? "show d-block" : "")" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="@(!ShowModal)">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">@ModalAlt</h5>
+                <button type="button" class="btn-close" @onclick="CloseModal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="@ModalSrc" class="modal-img" alt="@ModalAlt" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional backdrop for modal -->
+@if (ShowModal)
+{
+    <div class="modal-backdrop fade show" @onclick="CloseModal"></div>
+}
+
+@code {
+
+    private List<ImageItem> Images;
+
+    protected override void OnInitialized()
+    {
+        Images = FormFactor.GetFolderData(); 
+        // You can perform any initialization logic here if needed
+    }
+
+
+
+    private bool ShowModal { get; set; }
+    private string ModalSrc { get; set; } = string.Empty;
+    private string ModalAlt { get; set; } = string.Empty;
+
+    public class ImageItem
+    {
+        public string Url { get; set; } = string.Empty;
+        public string Alt { get; set; } = string.Empty;
+    }
+
+    private void ShowImage(string src, string alt)
+    {
+        ModalSrc = src;
+        ModalAlt = alt;
+        ShowModal = true;
+    }
+
+    private void CloseModal()
+    {
+        ShowModal = false;
+        ModalSrc = string.Empty;
+        ModalAlt = string.Empty;
+    }
+}
